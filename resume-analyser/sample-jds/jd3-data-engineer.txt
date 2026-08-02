@@ -1,0 +1,9 @@
+Python Data Engineer
+
+We are looking for a Data Engineer to build streaming and batch data pipelines.
+
+Required:
+Python, PySpark, Kafka, Apache Airflow, PostgreSQL, Elasticsearch, REST APIs, pandas, SQL, data warehousing, ETL pipelines, Docker, AWS S3 and Lambda, CI/CD pipelines, unit testing, Git.
+
+Nice to have:
+Kubernetes, Terraform, GraphQL, Redshift, dbt, machine learning deployment.

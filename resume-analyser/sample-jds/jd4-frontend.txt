@@ -1,0 +1,9 @@
+Frontend Web Developer (React)
+
+We are hiring a Frontend Developer to build modern user interfaces.
+
+Required:
+React, JavaScript, TypeScript, HTML, CSS, Redux, Next.js, responsive design, REST API consumption, Git, unit testing with Jest, accessibility, UI/UX best practices, npm ecosystem, build tools (Vite/Webpack).
+
+Nice to have:
+Tailwind CSS, GraphQL, Storybook, Figma collaboration.

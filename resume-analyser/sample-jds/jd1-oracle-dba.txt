@@ -1,0 +1,9 @@
+Senior Oracle Database Administrator (24x7 Production)
+
+We are hiring an experienced Oracle DBA to manage mission-critical production environments.
+
+Required:
+Oracle Database 11g/12c, RMAN backup and recovery, Data Guard, RAC, ASM, PL/SQL, performance tuning (AWR, TKPROF, ADDM), SQL tuning, Oracle Enterprise Manager, Golden Gate replication, database cloning, patching (CPU/PSU), Linux administration, 24x7 on-call support, incident and change management.
+
+Nice to have:
+MS SQL Server, Oracle Database Vault, capacity planning, data warehouse / OLAP environments, documentation of runbooks.
