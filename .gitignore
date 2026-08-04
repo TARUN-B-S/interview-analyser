@@ -1,3 +1,7 @@
 # Personal / sensitive documents
 Deepika DC.docx
 *.docx
+
+# Python
+__pycache__/
+*.pyc

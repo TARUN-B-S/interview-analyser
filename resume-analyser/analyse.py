@@ -2,7 +2,7 @@
 """Resume analyser: grade a resume against a job description using an Ollama model.
 
 Pipeline:
-  1. Convert the resume to PDF (libreoffice) and extract text (PyMuPDF).
+  1. Extract resume text natively in Python by format (.docx/.pdf/.txt/.md).
   2. Stage 1 - LLM extraction: normalize the resume into canonical JSON
      (certifications, experience, projects, skills), robust to any layout.
   3. Stage 2 - LLM grading: score Projects / Experience / Certifications
@@ -13,39 +13,46 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 
 import requests
 import fitz
+import docx
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 WEIGHTS = {"projects": 0.4, "experience": 0.4, "certifications": 0.2}
 
-
-def convert_to_pdf(resume_path, outdir):
-    if resume_path.lower().endswith(".pdf"):
-        return resume_path
-    result = subprocess.run(
-        ["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", outdir, resume_path],
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        sys.exit(f"LibreOffice conversion failed:\n{result.stderr}")
-    base = os.path.splitext(os.path.basename(resume_path))[0]
-    pdf_path = os.path.join(outdir, base + ".pdf")
-    if not os.path.exists(pdf_path):
-        sys.exit(f"LibreOffice conversion produced no PDF in {outdir}")
-    return pdf_path
+SUPPORTED_FORMATS = ".docx .pdf .txt .md"
 
 
-def extract_text(pdf_path):
+def extract_pdf_text(pdf_path):
     doc = fitz.open(pdf_path)
     text = "\n".join(page.get_text() for page in doc)
     doc.close()
     return text
+
+
+def extract_docx_text(docx_path):
+    document = docx.Document(docx_path)
+    parts = [p.text for p in document.paragraphs if p.text.strip()]
+    for table in document.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                if cell.text.strip():
+                    parts.append(cell.text)
+    return "\n".join(parts)
+
+
+def resume_to_text(resume_path):
+    ext = os.path.splitext(resume_path)[1].lower()
+    if ext == ".pdf":
+        return extract_pdf_text(resume_path)
+    if ext == ".docx":
+        return extract_docx_text(resume_path)
+    if ext in (".txt", ".md"):
+        with open(resume_path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    sys.exit(f"Unsupported resume format '{ext}'. Supported formats: {SUPPORTED_FORMATS}")
 
 
 def call_model(model, prompt, json_format=False):
@@ -173,7 +180,7 @@ def print_breakdown(parsed):
 
 def main():
     parser = argparse.ArgumentParser(description="Grade a resume against a job description using Ollama.")
-    parser.add_argument("resume", help="Path to the resume file (docx, doc, txt, odt, html, pdf, ...)")
+    parser.add_argument("resume", help="Path to the resume file (docx, pdf, txt, md)")
     parser.add_argument("--jd", required=True, help="Path to the job description file")
     parser.add_argument("--model", default="gpt-oss:20b-cloud", help="Ollama model to use")
     parser.add_argument("--weights", default="40/40/20", help="Projects/Experience/Certifications weights (default 40/40/20)")
@@ -189,13 +196,9 @@ def main():
     if not jd_text:
         sys.exit("Job description file is empty.")
 
-    with tempfile.TemporaryDirectory() as tmpdir:
-        pdf_path = convert_to_pdf(args.resume, tmpdir)
-        resume_text = extract_text(pdf_path)
-
-    resume_text = resume_text.strip()
+    resume_text = resume_to_text(args.resume).strip()
     if not resume_text:
-        sys.exit("Could not extract any text from the resume PDF.")
+        sys.exit("Could not extract any text from the resume.")
 
     print(f"Model: {args.model}")
     print(f"Job description: {args.jd} ({len(jd_text)} chars)")
